@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espeto d'Casa — Da nossa casa pra sua!</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        :root {
+            --vermelho: #c0392b;
+            --vermelho-escuro: #922b21;
+            --dourado: #f1c40f;
+            --preto: #0c0c0c;
+            --cinza: #1a1a1a;
+            --cinza-claro: #2c2c2c;
+            --whatsapp: #25D366;
+        }
+        body {
+            background-color: var(--preto);
+            color: #fff;
+            line-height: 1.6;
+            background-image: url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding-bottom: 140px;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.85), rgba(10,5,0,0.8));
+            z-index: -1;
+        }
+        header {
+            background: linear-gradient(135deg, var(--vermelho-escuro) 0%, var(--vermelho) 50%, #e74c3c 100%);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+            position: relative;
+        }
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--dourado), transparent);
+        }
+        header h1 {
+            font-size: 2rem;
+            color: var(--dourado);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 0.3rem;
+        }
+        section { max-width: 900px; margin: 2rem auto; padding: 0 1.2rem; }
+        h2 {
+            color: var(--dourado);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.7rem;
+        }
+        .cardapio-categoria {
+            background: rgba(26,26,26,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 1.3rem;
+            margin-bottom: 1.3rem;
+            border-left: 4px solid var(--dourado);
+        }
+        .cardapio-categoria h3 { color: var(--dourado); margin-bottom: 0.8rem; font-size: 1.15rem; }
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.7rem 0;
+            border-bottom: 1px dashed var(--cinza-claro);
+            flex-wrap: wrap; gap: 0.5rem;
+        }
+        .item:last-child { border-bottom: none; }
+        .nome { font-weight: 500; font-size: 0.98rem; flex: 1; }
+        .preco { color: var(--dourado); font-weight: bold; font-size: 0.95rem; margin-right: 0.5rem; }
+        .add-btn {
+            background: var(--dourado);
+            color: #000;
+            border: none;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .add-btn:active { transform: scale(0.95); }
+        .carrinho-fixo {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(0,0,0,0.96);
+            border-top: 3px solid var(--dourado);
+            padding: 1rem 1.2rem;
+            z-index: 999;
+        }
+        .carrinho-cabecalho { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+        .carrinho-titulo { font-size: 1.05rem; font-weight: bold; color: var(--dourado); }
+        .limpar-btn { background: #555; color: #fff; border: none; padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
+        .carrinho-itens { max-height: 130px; overflow-y: auto; margin-bottom: 0.6rem; font-size: 0.9rem; }
+        .carrinho-item { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid #333; }
+        .remover-btn { background: var(--vermelho); color: #fff; border: none; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer; margin-left: 0.5rem; }
+        .carrinho-total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: bold; margin: 0.6rem 0; }
+        .enviar-btn {
+            width: 100%;
+            background: var(--whatsapp);
+            color: #fff;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .enviar-btn:disabled { background: #444; cursor: not-allowed; opacity: 0.6; }
+        .vazio { color: #777; font-style: italic; text-align: center; padding: 0.7rem; }
+        .aviso-delivery {
+            background: rgba(241,196,15,0.12);
+            border: 2px solid var(--dourado);
+            color: var(--dourado);
+            padding: 0.9rem;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin: 1.5rem 1.2rem 0;
+        }
+        .horario-box {
+            background: rgba(26,26,26,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px solid var(--vermelho);
+            margin-top: 2rem;
+        }
+        footer { text-align: center; padding: 1.5rem; margin-top: 2rem; color: #888; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🔥 Espeto d'Casa</h1>
+        <p>Da nossa casa pra sua!</p>
+    </header>
+
+    <section>
+        <h2>📋 Faça seu pedido abaixo</h2>
+
+        <div class="cardapio-categoria">
+            <h3>🥩 Espetos de Carne</h3>
+            <div class="item">
+                <span class="nome">Espeto de Picanha</span>
+                <span class="preco">R$ 15,00</span>
+                <button class="add-btn" data-nome="Espeto de Picanha" data-preco="15.00">+ Adicionar</button>
+            </div>
+            <div class="item">
+                <span class="nome">Espeto de Costela</span>
+                <span class="preco">R$ 15,00</span>
+                <button class="add-btn" data-nome="Espeto de Costela" data-preco="15.00">+ Adicionar</button>
+            </div>
+            <div class="item">
+                <span class="nome">Espeto de Linguiça</span>
+                <span class="preco">R$ 15,00</span>
+                <button class="add-btn" data-nome="Espeto de Linguiça" data-preco="15.00">+ Adicionar</button>
+            </div>
+            <div class="item">
+                <span class="nome">Espeto de Frango</span>
+                <span class="preco">R$ 16,00</span>
+                <button class="add-btn" data-nome="Espeto de Frango" data-preco="16.00">+ Adicionar</button>
+            </div>
+            <div class="item">
+                <span class="nome">Espeto de Coração</span>
+                <span class="preco">R$ 17,00</span>
+                <button class="add-btn" data-nome="Espeto de Coração" data-preco="17.00">+ Adicionar</button>
+            </div>
+        </div>
+
+        <div class="cardapio-categoria">
+            <h3>🍟 Acompanhamentos</h3>
+            <div class="item">
+                <span class="nome">Batata Frita</span>
+                <span class="preco">R$ 12,00</span>
+                <button class="add-btn" data-nome="Batata Frita" data-preco="12.00">+ Adicionar</button>
+            </div>
+            <div class="item">
+                <span class="nome">Farofa</span>
+                <span class="preco">R$ 6,00</span>
+                <button class="add-btn" data-nome="Farofa" data-preco="6.00">+ Adicionar</button>
+            </div>
+            <div class="item">
+                <span class="nome">Arroz Branco</span>
+                <span class="preco">R$ 5,00</span>
+                <button class="add-btn" data-nome="Arroz Branco" data-preco="5.00">+ Adicionar</button>
+            </div>
+            <div class="item">
+                <span class="nome">Vinagrete</span>
+                <span class="preco">R$ 4,00</span>
+                <button class="add-btn" data-nome="Vinagrete" data-preco="4.00">+ Adicionar</button>
+            </div>
+        </div>
+
+        <div class="cardapio-categoria">
+            <h3>🥤 Bebidas</h3>
+            <div class="item">
+                <span class="nome">Refrigerante — Lata</span>
+                <span class="preco">R$ 5,00</span>
+                <button class="add-btn" data-nome="Refrigerante Lata" data-preco="5.00">+ Adicionar</button>
+            </div>
+            <div class="item">
+                <span class="nome">Refrigerante — 2L</span>
+                <span class="preco">R$ 12,00</span>
+                <button class="add-btn" data-nome="Refrigerante 2L" data-preco="12.00">+ Adicionar</button>
+            </div>
+            <div class="item">
+                <span class="nome">Suco Natural</span>
+                <span class="preco">R$ 8,00</span>
+                <button class="add-btn" data-nome="Suco Natural" data-preco="8.00">+ Adicionar</button>
+            </div>
+            <div class="item">
+                <span class="nome">Água</span>
+                <span class="preco">R$ 3,00</span>
+                <button class="add-btn" data-nome="Água" data-preco="3.00">+ Adicionar</button>
+            </div>
+        </div>
+
+        <div class="horario-box">
+            <p><strong>Segunda a Quinta:</strong> 18h às 23h</p>
+            <p><strong>Sexta e Sábado:</strong> 11h às 00h</p>
+            <p><strong>Domingo:</strong> 11h às 22h</p>
+            <p style="color: #2ecc71; font-weight: bold; margin-top: 0.5rem;">✨ Feriados: horário de domingo</p>
+        </div>
+    </section>
+
+    <div class="aviso-delivery">
+        🚚 NO MOMENTO TRABALHAMOS APENAS COM DELIVERY — TEMPORÁRIO 🚚
+    </div>
+
+    <footer>
+        <p><strong>📍 Espeto d'Casa</strong> — Laguna, SC</p>
+        <p>© 2026 Espeto d'Casa — Da nossa casa pra sua ❤️</p>
+    </footer>
+
+    <!-- CARRINHO FIXO -->
+    <div class="carrinho-fixo">
+        <div class="carrinho-cabecalho">
+            <span class="carrinho-titulo">🛒 Meu Pedido</span>
+            <button class="limpar-btn" id="btnLimpar">Limpar</button>
+        </div>
+        <div class="carrinho-itens" id="carrinhoItens">
+            <div class="vazio">Nenhum item adicionado ainda</div>
+        </div>
+        <div class="carrinho-total">
+            <span>Total:</span>
+            <span id="totalValor">R$ 0,00</span>
+        </div>
+        <button class="enviar-btn" id="btnEnviar" disabled>💬 Enviar pedido pelo WhatsApp</button>
+    </div>
+
+    <script>
+        const SEU_NUMERO = '5548999999999'; // ⚠️ TROQUE PELO SEU NÚMERO COM DDD!
+        let carrinho = [];
+        
+        // Elementos
+        const container = document.getElementById('carrinhoItens');
+        const totalEl = document.getElementById('totalValor');
+        const btnEnviar = document.getElementById('btnEnviar');
+        const btnLimpar = document.getElementById('btnLimpar');
+        const botoesAdicionar = document.querySelectorAll('.add-btn');
+
+        // Adicionar item
+        botoesAdicionar.forEach(botao => {
+            botao.addEventListener('click', function() {
+                const nome = this.getAttribute('data-nome');
+                const preco = parseFloat(this.getAttribute('data-preco'));
+                carrinho.push({ nome, preco });
+                atualizarCarrinho();
+            });
+        });
+
+        // Limpar carrinho
+        btnLimpar.addEventListener('click', function() {
+            carrinho = [];
+            atualizarCarrinho();
+        });
+
+        // Remover item
+        function removerItem(indice) {
+            carrinho.splice(indice, 1);
+            atualizarCarrinho();
+        }
+
+        // Atualizar visualização do carrinho
+        function atualizarCarrinho() {
+            if (carrinho.length === 0) {
+                container.innerHTML = '<div class="vazio">Nenhum item adicionado ainda</div>';
+                totalEl.textContent = 'R$ 0,00';
+                btnEnviar.disabled = true;
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = '';
+
+            carrinho.forEach((item, index) => {
+                total += item.preco;
+                const div = document.createElement('div');
+                div.className = 'carrinho-item';
+                div.innerHTML = `
+                    <span>${item.nome}</span>
+                    <span>R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+                    <button class="remover-btn" data-index="${index}">✕</button>
+                `;
+                container.appendChild(div);
+            });
+
+            totalEl.textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+            btnEnviar.disabled = false;
+
+            // Adicionar evento aos botões de remover
+            document.querySelectorAll('.remover-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.getAttribute('data-index'));
+                    removerItem(idx);
+                });
+            });
+        }
+
+        // Enviar WhatsApp
+        btnEnviar.addEventListener('click', function() {
+            if (carrinho.length === 0) return;
+
+            let mensagem = '🔥 *NOVO PEDIDO — Espeto d\'Casa* 🔥%0A%0A';
+            mensagem += '📝 Itens do pedido:%0A';
+            
+            carrinho.forEach(item => {
+                mensagem += `✅ ${item.nome} — R$ ${item.preco.toFixed(2).replace('.', ',')}%0A`;
+            });
+
+            let total = carrinho.reduce((soma, item) => soma + item.preco, 0);
+            mensagem += `%0A💰 *Total: R$ ${total.toFixed(2).replace('.', ',')}*%0A%0A`;
+            mensagem += 'Obrigado pela preferência! 😊';
+
+            window.open(`https://wa.me/${SEU_NUMERO}?text=${mensagem}`, '_blank');
+        });
+    </script>
+
+</body>
+</html>
